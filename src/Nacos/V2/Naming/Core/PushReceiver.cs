@@ -56,13 +56,19 @@
                 {
                     try
                     {
-                        _port = new Random((int)DateTimeOffset.Now.ToUnixTimeSeconds()).Next(0, 1000) + 54951;
+                        // _port = new Random((int)DateTimeOffset.Now.ToUnixTimeSeconds()).Next(0, 1000) + 54951;
+#if NET6_0_OR_GREATER
+                        _port = Random.Shared.Next(0, 1000) + 54951;
+#else
+                        _port = new Random(Guid.NewGuid().GetHashCode()).Next(0, 1000) + 54951;
+#endif
                         _udpClient = new UdpClient(_port);
                         _logger?.LogInformation($"start up udp server....., port: {_port}");
                         break;
                     }
                     catch (Exception ex)
                     {
+                        _port = 0;
                         _logger?.LogError(ex, "failed to start udp server {0}, {1}", i + 1, _port);
                     }
                 }
